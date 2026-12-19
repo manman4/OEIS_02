@@ -29,7 +29,7 @@ theorem a281648_two_pow_thirty_three :
 
 1. Mathlib の `Bernoulli.vonStaudt_clausen` から、既約分母を該当する素数の積として求めます。
 2. 添字が 2 の冪のとき、分母の奇数部分が該当するフェルマー素数の積 `oddDenom k` に等しいことを証明します。
-3. Mathlib の `sum_range_pow` に上端 2 を代入し、証明ノートの合同式を導きます。
+3. Mathlib の `sum_range_pow 2 m` を使い、$`0^m+1^m=1`$ から証明ノートの合同式を導きます。`Finset.range 2` に含まれるのは $`0`$ と $`1`$ です。
 4. 有理数の合同式から、既約分子と `oddDenom k` の整数剰余が等しいことを証明します。
 5. 最初の五つのフェルマー数の素数性、六番目の合成数性、および後続因子の合同式から、指数の分類と 33 での値を導きます。
 
@@ -55,28 +55,40 @@ theorem bernoulli_power_congruence {s : ℕ} (hs : 2 ≤ s) :
 - `A281648Lean/Main.lean` — 公開定理の入口
 - `A281648Lean/AxiomAudit.lean` — 主定理と主要な接続補題の公理監査
 
-## 検証方法と移動
+## 検証方法
 
-Lean は `lean-toolchain` に指定した 4.30.0、Mathlib は 4.30.0 のコミット `c5ea00351c28e24afc9f0f84379aa41082b1188f` を使用します。間接依存も `lake-manifest.json` で固定しています。
+Lean は `lean-toolchain` で 4.30.0 に、Mathlib は `lake-manifest.json` で 4.30.0 のコミット `c5ea00351c28e24afc9f0f84379aa41082b1188f` に固定しています。間接依存も固定しているため、通常の検証に `lake update` は不要です。
 
-`A281648Lean` ディレクトリ全体を移動できます。ビルド設定とソースには、配置先の絶対パス、親リポジトリへの依存、外部ディレクトリへのシンボリックリンクを含めません。証明ノートへのリンクも利用する場合は、親の `281648` ディレクトリ全体を移動してください。
+`281/281648` から `cd A281648Lean` で `lakefile.toml` のあるディレクトリに移動します。Lean の管理には elan、初回の依存取得には Git とネットワーク接続が必要です。
 
-以下は、移動先の `A281648Lean` ディレクトリをカレントディレクトリとして実行します。Lean の管理には elan、依存の取得には Git とネットワーク接続が必要です。
+### 初回
+
+次の3モジュールとその依存先のキャッシュを取得し、証明のビルドと主要9定理の公理検査を行います。
 
 ```sh
-lake exe cache get
-lake build
-lake env lean A281648Lean/AxiomAudit.lean
+lake exe cache get \
+  Mathlib.NumberTheory.Bernoulli \
+  Mathlib.NumberTheory.Fermat \
+  Mathlib.Tactic.NormNum.Prime &&
+lake build +A281648Lean.AxiomAudit
 ```
 
-固定した manifest をそのまま使用します。通常の再現手順で `lake update` を実行する必要はありません。
+### 2回目以降
 
-移動・配布に含めるのはソース、README、`.gitignore`、`lean-toolchain`、`lakefile.toml`、`lake-manifest.json` です。`.lake/` は依存パッケージと生成物のキャッシュで、配布には不要です。キャッシュを省いた場合、最初のコマンドで固定された依存とコンパイル済みファイルを取得します。
+依存関係とキャッシュが揃っていれば、次のコマンドだけで検証できます。変更がない場合、Lake は前回の検査結果を再表示します。
 
-公理監査では Lean/Mathlib の標準公理 `propext`、`Classical.choice`、`Quot.sound` と、追加の独自公理を区別します。
+```sh
+lake build +A281648Lean.AxiomAudit
+```
+
+## 移動・配布
+
+`A281648Lean` ディレクトリには、ソース、README、`.gitignore`、`lean-toolchain`、`lakefile.toml`、`lake-manifest.json` を含めてください。ビルド設定とソースは親リポジトリや特定の配置先に依存しません。証明ノートへのリンクも利用する場合は、親の `281648` ディレクトリ全体を移動してください。
+
+`.lake/` は依存パッケージと生成物のキャッシュなので、配布には不要です。移動先にキャッシュがなければ、初回の手順を実行してください。
 
 ## 検証記録
 
-2026年11月30日、上記の三つのコマンドを 当時の `lean` ディレクトリ（現在の `A281648Lean`）から実行しました。全体ビルドと個別の公理監査は、エラー・警告ともに 0 件でした。監査した九つの主要定理の依存公理は、いずれも `propext`、`Classical.choice`、`Quot.sound` のみです。
+2026年11月30日の全体ビルドと個別の公理検査では、エラー・警告ともに0件でした。主要9定理が依存する公理は、いずれも Lean の標準公理 `propext`、`Classical.choice`、`Quot.sound` のみです。
 
 証明ソースに `sorry`、`admit`、`sorryAx`、独自の `axiom` 宣言がないことも確認しました。Markdown は共通チェッカーによる GitHub 互換のソース構文検査を行っています。
