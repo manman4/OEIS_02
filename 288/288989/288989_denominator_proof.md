@@ -44,7 +44,7 @@ c(m)=65520 \sigma_{11}(m), \quad b(m)=-24 \sigma_{13}(m).
 \biggl(1+\frac{1}{691}\sum_{m\ge 1}c(m)q^m\biggr)\sum_{n\ge 0}r(n)q^n = \sum_{m\ge 0}b(m)q^m.
 ```
 
-両辺の $`q^n`$ の係数を比較すると、すべての $`n\ge 0`$ に対して
+両辺の $`q^n`$ の係数を比較すると、すべての $`n\ge 0`$ に対して次の漸化式が成り立つ。
 
 ```math
 r(n)+\frac{1}{691}\sum_{j=1}^{n}c(j)r(n-j)=b(n). \tag{1}
